@@ -3,7 +3,74 @@ title: Changelog
 description: Release notes for users deciding whether to install or upgrade.
 ---
 
+## December 2, 2026
+
+### v0.12.14
+
+- Set up a separate app disk and an optional mirrored or single-parity media pool in the installer. Review the selected drives before Yeet OS writes them.
+- Check the machine, Yeet server and app tags together during Tailscale setup. Open the OAuth guide from the installer and correct a rejected tag before continuing.
+- The final installer screen shows when to remove the USB and how to SSH into the installed host.
+
+## November 29, 2026
+
+### v0.12.13
+
+- Run `yeet status` across multiple Catch hosts without a service workspace. Add `hosts = ["another-catch"]` to your client config to include it alongside the default host. Use `--host` to check one host.
+
+### v0.12.12
+
+- Yeet OS installs host instructions and the editable local template in the default Codex home, `~/.codex`, for `root` and `yeet`.
+
+### v0.12.11
+
+- Yeet OS provides host `AGENTS.md` guidance and a one-time `AGENTS.local.md` template in the `root` and `yeet` home directories. Existing instruction files and local edits are preserved.
+
+### v0.12.10
+
+- Automatic VM ballooning gives memory back to guests under memory pressure when the host has room. Catch reclaims memory in smaller steps and preserves guest headroom to avoid stalls.
+- Yeet OS publishes an AMD64 installer and AMD64 host updates. The workstation CLI continues to ship for AMD64 and ARM64 on macOS and Linux.
+
+### v0.12.9
+
+- Run `yeet-os skill show` for the host administration guide bundled with the installed command. The managed `yeet-os` skill loads this guide, so it follows the installed version.
+
 ## November 28, 2026
+
+### v0.12.8
+
+- Live Yeet OS upgrades continue when a user's last session ends during activation. Activation failures for users who stay logged in still surface.
+- Codex discovers the built-in `yeet` and `yeet-os` skills for both `root` and `yeet`. Yeet OS installs their guides as regular, managed `SKILL.md` files.
+
+### v0.12.7
+
+- The x86-64 installer downloads system packages during fresh installs and replacement-disk recovery. The smaller ISO carries the locked configuration and boots on UEFI or legacy BIOS.
+- Updates Codex CLI from a dedicated nixpkgs unstable pin. Yeet OS continues to use NixOS 26.05.
+- Removes the bundled Claude Code launcher, automatic download service, and Yeet-managed Claude skill links.
+
+### v0.12.6
+
+- Yeet OS includes Codex CLI and automatically downloads Claude Code when the host is online. Run `codex` or `claude` and sign in to use the built-in Yeet skills.
+
+### v0.12.5
+
+- Run `yeet skill show` for the guide bundled with your CLI. Use ordinary `--help` for command syntax.
+- Yeet OS installs workload and host administration skills for Codex and Claude Code in both the `root` and `yeet` accounts.
+
+### v0.12.4
+
+- Containers on a bridged LAN can resolve names and answer on their published ports. Each service requests its own DHCP lease, including when the host uses DHCP.
+- On a replacement boot disk, the services you select during recovery start with their saved payloads, time zones and trusted certificates. Enabled zrepl jobs wait for encrypted storage, and remote jobs wait for the network.
+- Make a UEFI-bootable USB stick from the generic ISO with `headless-usb`, with or without an SSH key. The installed host also includes Python 3.
+
+### v0.12.3
+
+- Install Yeet OS without a monitor. Pair the generic ISO with your existing SSH public key using the `headless-usb` helper, flash the paired image, and open the installer at `yeet-os.local` from the same LAN.
+- For shared installs, repeat `--public-key` to authorize other operators. The helper saves the installer’s SSH host-key pin for everyone to verify when they connect.
+
+### v0.12.2
+
+- Sign in as `yeet` and run `yeet status` or deploy from `~/yeet-services`. The workspace targets localhost and includes examples for containers, scripts and VMs. Existing client settings and workspace files are preserved.
+- Yeet OS is the supported server OS. To move an existing Yeet host, choose recovery in the installer and reconnect its data disks. The installation guide covers writing the USB from Linux and macOS.
 
 ### v0.12.1
 

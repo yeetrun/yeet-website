@@ -3,13 +3,9 @@ title: yeet Commands
 description: The client command index, grouped by the work you are trying to do.
 ---
 
-For agent-readable CLI context, run the command with `--help-agent`.
-
-```bash
-yeet --help-agent
-yeet run --help-agent
-yeet vm images --help-agent
-```
+Use `yeet skill show` to read the agent guide bundled with the installed CLI.
+It works offline without a Catch connection. For command flags and arguments,
+use `yeet <command> --help`.
 
 For recipes, start with [Workflows](/docs/operations/workflows). Use this
 page as a command reference once you know the workflow you need.
@@ -788,7 +784,7 @@ On a Mac or Linux workstation with an existing Yeet installation, run this once 
 curl -fsSL https://github.com/yeetrun/yeet-os/releases/latest/download/install.sh | sh -s -- --dir "$(dirname "$(command -v yeet)")"
 ```
 
-From then on, run `yeet upgrade` on your workstation. On a Yeet OS host, run `sudo yeet-os upgrade` to update the host, including its CLI and Catch. Workstations can still manage services on standalone Catch hosts through v0.11.18.
+From then on, run `yeet upgrade` on your workstation. On a Yeet OS host, run `sudo yeet-os upgrade` to update the host, including its CLI and Catch. To move an existing host to Yeet OS, use the [data disk recovery guide](https://github.com/yeetrun/yeet-os/blob/main/docs/install.md#move-an-existing-yeet-host-to-a-new-ssd).
 
 Use `yeet upgrade check` for a version report.
 
