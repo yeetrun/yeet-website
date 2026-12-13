@@ -46,6 +46,9 @@ jobs:
           persist-credentials: false
           path: release
           sparse-checkout: yeet/website/docs
+      - name: Test manual updates and rollback protection
+        working-directory: site
+        run: bash scripts/test-sync-release-docs.sh
       - name: Publish changed manual pages
         working-directory: site
         env:
