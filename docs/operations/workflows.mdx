@@ -168,7 +168,7 @@ VM payloads require a KVM-capable Linux catch host. Use NixOS when you want
 that image family:
 
 ```bash
-yeet run <vm> vm://nixos/26.05
+yeet run <vm> vm://nixos/26.11
 ```
 
 Use [VMs](/docs/payloads/vms) for host requirements, image cache commands,
@@ -391,3 +391,166 @@ yeet rm --clean <svc>
 ```
 
 Read the confirmation prompt before deleting data.
+
+## Open the host dashboard
+
+Open the HTTPS root of your Catch node's full MagicDNS name. Yeet OS serves the
+dashboard on TCP 443. Allow your workstation to reach that port in the tailnet
+policy. Catch checks the same application grants used by the CLI.
+
+### View several hosts
+
+The dashboard discovers peers from the workspace’s `yeet.toml`, including hosts
+specified on individual services. Host labels use the short MagicDNS name and
+omit a leading `yeet-` when the result is unambiguous. Hover over a host in
+the menu to see its full address. Use **All hosts** to see the combined list.
+Open a service to see its host in the window title. If several hosts run
+services with the same name, use the host filter to narrow the list.
+
+Choosing one host above the table also changes the graphs. With **All hosts**
+selected, the selector beside the hardware summary changes only the graphs.
+Selecting a point in time limits the table to the host that recorded it.
+**Back to live** restores the previous filter.
+
+Each peer needs a dashboard and must explicitly allow the originating
+dashboard’s HTTPS origin. For example, on a Yeet OS peer, add this to the local
+NixOS configuration and rebuild:
+
+```nix
+systemd.services.catch.environment.YEET_DASHBOARD_ORIGINS =
+  "https://yeet-home.example.ts.net";
+```
+
+Use the full dashboard origin without a trailing slash. Separate multiple origins
+with spaces. The workstation connects directly to each peer on TCP 443 and needs
+the same `read` grant as a direct visit. This pairing shares inventory, samples,
+history and activity only.
+
+For service controls, upgrade both dashboards and use
+`YEET_DASHBOARD_SERVICE_ORIGINS` in place of `YEET_DASHBOARD_ORIGINS` for
+trusted dashboard origins. This includes the monitoring feeds. Only add
+dashboards you trust to act with the visiting device’s permissions. The target
+Catch checks that device's Tailscale grants on each request.
+
+- `read` allows logs and image checks.
+- `ssh` allows a service shell. VM terminals also require `manage` and use
+  Yeet Connect on your Mac for guest authentication.
+- `manage` allows restarts, manual cron runs, run history and run output.
+
+Chat stays on the dashboard you opened. A read-only peer never enables service
+controls, even for a trusted origin.
+
+Reload the page after adding a host so its address is included in the page’s
+connection policy. An unavailable host is reported above the table and excluded
+from the counts.
+
+### Find and inspect services
+
+Press `/` to focus **Find a service**. Exact names come first, followed by prefixes, substrings and fuzzy matches. Use the arrow keys to highlight a result, Enter to open it and Escape to clear the search.
+
+Select a point on a host chart to sort services by usage at that instant. **Peak CPU** selects the busiest CPU sample in the current range. **Down** sorts by ingress and **Up** by egress across all service interfaces. The snapshot time and sort stay above the table as you scroll. Storage and service status remain live. Select **Back to live** above the table or beside the range controls to clear the selection.
+
+Each service opens
+in a movable window with its component breakdown, history, addresses and logs.
+The service overview has its own **3m**, **1h**, **24h**, and **Peak CPU** controls. Its chart range and selected sample are independent of the host dashboard.
+Drag the title bar or a blank area to move the window. Service actions are on
+the right side of the tab bar. For a Compose service with multiple containers, expand a container name in **Overview** to see its image. In the live view, **Check for updates** compares the running containers with their upstream images. The result lists available updates and any containers the registry check could not resolve. Pin a service from
+its window when its tailnet peer has a working HTTPS endpoint. Hover or focus a service row to reveal **↗** beside its name and open that endpoint in a new tab. Touchscreens show the link directly. Hover or focus a network badge to see its IP addresses. Select a badge with one address to copy it, or choose an address from a badge with several. The addresses stay visible after copying. Hover another badge to switch.
+
+For scheduled jobs, **Overview** shows the next run and last trigger in your browser’s time zone. Expand **Timer details** to inspect the timer state and host calendar or restart the timer. A recorded execution result appears when systemd has one. Select **Run now…** and confirm the job name to start one execution alongside its regular schedule. **Recent runs** shows the last five scheduled or manual executions retained in the host journal. Select a timestamp to expand that execution’s output (up to 120 journal entries). Output refreshes while the run is active. Starting a run, listing recent runs, and opening their output require `manage`. When there are no samples, expand **Resource history** to choose another range.
+
+The host checks the Dashboard Icons catalog daily and caches artwork locally when first displayed.
+A service name or an unambiguous container image name can identify the app. Services without a match use their runtime icon.
+
+Service rows label exceptional states. **Filters** groups choices by type,
+status, and whether the service has a web UI or is pinned.
+On narrow screens, choose **CPU & RAM**, **Traffic** or **Uptime & disk** above the list. Under **Traffic**, the **Rate** and **Total** controls apply to both directions. On wide screens, hover or focus either traffic header to reveal the same controls under its settings gear. **Rate** shows ingress and egress per second. **Total** shows bytes accumulated
+by the current interfaces or unit accounting at the selected sample. Both
+columns and the service traffic charts follow this switch. Replacing an
+interface or restarting its accounting can reset the total.
+Click a network reading's unit to switch between bytes and bits. Each service
+window has its own unit setting.
+**Activity** beside the service filters shows up to 100 changes observed since
+the dashboard started, newest first. Status entries identify the affected component and its observed state transition. Container exits include an exit code when Docker supplies one.
+
+Sampling starts on the host and runs every 15 seconds. The local SQLite
+database retains 24 hours. Download, upload and pinned temperature readings each have a trend for the selected range. Empty parts of a chart indicate missing samples. The hardware heading shows installed RAM when firmware reports it. The memory chart uses the capacity available to Linux.
+CPU is a share of total host capacity. After startup the dashboard discovers
+services and measures a short interval before publishing its first CPU sample. Service memory is the cgroup working set.
+Storage shows the current usage of the service's ZFS dataset, including its
+children and snapshots. Shared mounts can consume additional space.
+Uptime starts at the most recent running component's start. Ingress and egress
+show average bytes per second between samples. Sources are container network
+namespaces, guest TAPs and systemd IP accounting where available. When containers
+in a Compose service share a network namespace, its traffic counts once toward
+the service's rates and totals. A dash indicates an unavailable reading, including
+when a container shares the host network or a different service's namespace.
+Older samples retain the metrics they recorded.
+
+On narrow screens, tap **Ask Codex…** to expand an empty composer or **Recents** to open the chat list. Collapsing the composer preserves your draft.
+The composer opens independent Codex chats in the operator's service workspace.
+Codex uses the existing host login, instructions and skills. On a fresh host,
+run `codex login` as the `yeet` user. Approve or decline commands in
+the conversation. Select a title in the left sidebar to read and reply. Use **Split chat view**
+to work in two conversations side by side. On wide screens a single chat sits beside Host. Its minimum height follows Host. Maximizing a single chat places Services beneath Host on the right. Splitting the chat moves Host below both panes. Selecting a title opens it in
+the focused pane. The dashboard reopens your last selected chat in this browser
+or the most recent active chat on a first visit. Use the compose icon for a
+new conversation. Drag the bottom edge to size the workspace for all threads.
+**Maximize chat area** and **Restore chat size** toggle the larger view.
+Switching conversations preserves drafts and running turns. Hover over a sidebar
+title or focus it with the keyboard to pin or archive the chat. Touchscreens
+show the actions directly. Pinned chats appear first. Archiving removes the pin;
+in **Archived**, use Restore to return a chat to Recents or the trash icon
+to permanently delete it. Deleting asks you to confirm the chat by name.
+Recent and archived dashboard chats belong to the tailnet caller who created
+them. Refresh picks up archive changes made through the host's other Codex clients.
+During a turn the transcript streams the latest five lines of commands, output
+and public progress updates. The trace folds when the answer arrives. Expand
+the command summary to inspect the recorded steps.
+The Codex account and host workspace are shared by authorized operators.
+
+Choose **Ask for approval**, **Approve for me**, or **Full access** in the
+composer or a conversation. Ask for approval is the initial mode. Approve for
+me uses Codex's automatic approval reviewer. Full access runs without sandbox
+restrictions or approval prompts as the host operator. Your selection is saved
+on the host for future chats. A chat keeps its own mode when you reopen it.
+Changing a chat's mode applies to its next turn.
+
+Resize a service or storage window by dragging an edge or corner. Drag its title to a screen edge
+for a half or to a corner for a quarter. Pull the title away to unsnap. The
+**Arrange window** button offers the same layouts and restores the floating size.
+New windows open near their trigger. Escape closes the focused window. Minimize
+parks it in the header, where its name restores it.
+
+Refreshing the same browser tab restores its windows, layout, service tabs,
+drafts, filters and selected sample while that sample is retained. Each
+message includes a snapshot of the current dashboard with the selected
+metrics, chart extrema, service rows and open window contents. Long window
+text is excerpted. After the first message, the sidebar and chat header show a short preview of that message until Codex supplies a generated title. Title generation retries in the background if the model is busy.
+
+Click **Storage** to inspect mounted filesystems, physical disks, ZFS pool
+health and per-dataset usage. Expand a pool to view its datasets. Star up to
+three entries to keep their current readings on the dashboard. These pins
+are saved for your browser and host. Dataset usage includes descendants and
+snapshots. Pool allocation and filesystem availability use different accounting.
+
+Click the **Host** heading or its CPU and memory summary to inspect the machine model, firmware, processor, memory, and disks reported by the host.
+
+Click **Temperature** to pin up to three hardware sensors. **Network** follows the default-route interface. Open it to pin up to two interfaces. Each has its own receive and send traces. Select a point on **Down** to rank services by ingress at that instant, or **Up** to rank them by egress. Both rankings use per-service rates across all their interfaces. Host processes, bridge forwarding and tunnels can also contribute to a link’s traffic. Click **CPU**
+to see how the sampled interval divides between applications, kernel work,
+virtual machines, interrupts, steal time, I/O wait and idle time. Click
+**Memory** for apps and kernel, ZFS ARC, file cache and buffers, and free RAM.
+The headline memory percentage uses Linux's estimate of available memory.
+Select a point on either timeline to inspect the readings recorded at that time.
+
+Hover over a host chart for the sampled CPU or RAM breakdown. The CPU bands
+show busy time by activity plus I/O wait. The memory bands show occupied RAM
+by category. The lines track busy CPU and memory used (total minus available).
+Click a point to freeze both charts and rank services by that metric at that
+timestamp. Older samples with only totals appear as lines.
+
+Use the model control beside Send to choose a model offered by the host's Codex
+app-server. The reasoning slider uses that model's supported effort levels.
+Changes apply to the next message and become the preference for new chats.
+Existing conversations keep their own selection. Choose **Host default** in the
+new-chat composer to let Codex choose again.

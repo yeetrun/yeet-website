@@ -3,6 +3,73 @@ title: Changelog
 description: Release notes for users deciding whether to install or upgrade.
 ---
 
+## December 13, 2026
+
+### v0.12.26
+
+- The dashboard now shows ingress and egress rates and totals for Compose services whose containers share a network namespace. It counts each shared namespace once. Upgrade the host running the service to start collecting these readings.
+
+## December 12, 2026
+
+### v0.12.25
+
+- Open logs and SSH sessions, check images, restart services, and inspect or run scheduled jobs across hosts from one dashboard. Each host checks your device’s Tailscale grants.
+- Upgrade both dashboards and set `YEET_DASHBOARD_SERVICE_ORIGINS` on the target Catch service to the trusted dashboard’s HTTPS origin. Existing `YEET_DASHBOARD_ORIGINS` pairings stay monitoring-only.
+
+### v0.12.24
+
+- The dashboard gives service names more room by removing repeated host labels from the list. Open a service to see its host in the window title, or filter by host to narrow the list.
+
+### v0.12.23
+
+- See services from multiple Yeet hosts in one dashboard. Filter by host or switch the graphs independently. Select a point on a chart to see which services were busy on that host.
+- To connect a peer, upgrade both dashboards and set `YEET_DASHBOARD_ORIGINS` on the peer’s Catch service to the main dashboard’s HTTPS origin. Your browser needs the same `read` grant on each host as a direct visit. Remote views are read-only.
+- Host labels drop the leading `yeet-` when unambiguous. Hover over a host in the menu to see its full address.
+
+### v0.12.22
+
+- Find services on the dashboard with exact matches first. Use the arrow keys and Enter to open a result. On small screens, switch metrics while keeping service names in view and expand chat when needed.
+- Select a host chart sample to see when services were busy. The snapshot time and **Back to live** stay visible as you scroll.
+- See the next scheduled run in your time zone. Compare CPU and memory across Compose containers and expand a container to see its image.
+
+## December 6, 2026
+
+### v0.12.21
+
+- Add system-wide flake inputs in `/etc/nixos/local/flake.nix` alongside `default.nix`. Rebuilds and upgrades use the site's `flake.lock`, so you can update a local dependency independently of Yeet OS.
+
+### v0.12.20
+
+- Yeet OS frees unused Nix store space each week. It keeps 30 days of system generations, the active and next-boot systems, and a rollback to the previous release. Run `sudo yeet-os gc` to collect unused space now.
+
+### v0.12.19
+
+- Inspect each service on its own 3-minute, 1-hour or 24-hour timeline. Use **Peak CPU** to find the busiest sample, or pin a point and select **Back to live** when you’re done.
+- Click a network unit to switch between bytes and bits. Each service window keeps its own choice.
+- Find services with grouped checkbox filters, reach service actions beside the tabs, and drag windows from any blank area.
+
+## December 3, 2026
+
+### v0.12.18
+
+- Hosts with encrypted ZFS data disks can upgrade to NixOS 26.11. The disks unlock at boot using the keys already on the OS disk.
+
+### v0.12.17
+
+- Upgrade the host to NixOS 26.11 with `sudo yeet-os upgrade`. Run `yeet-os status` after the upgrade and reboot to start the new kernel. Local Nix modules, Home Manager settings and service data stay in place.
+
+### v0.12.16
+
+- Open your Yeet host’s HTTPS tailnet address to see host resource history, find services, and inspect their logs and network usage. Select a CPU or network spike to see which services were busy at that time.
+- Inspect scheduled runs and their output, run a job on demand, and check Compose services for image updates from the service overview.
+- Work on the host with Codex or open a service terminal from the dashboard. For VM terminals, set up Yeet Connect on your Mac to use your existing SSH keys.
+
+### v0.12.15
+
+- Create a NixOS 26.11 VM with `yeet run devbox vm://nixos/26.11` or choose it in the image picker. Existing 26.05 VMs keep their disks and configuration.
+- `yeet vm images ls` and `yeet vm images update` now work with images published as a guest filesystem and a separate boot kernel.
+- A ZFS snapshot taken just after a VM boots can now finish while Catch verifies the new runtime.
+
 ## December 2, 2026
 
 ### v0.12.14
